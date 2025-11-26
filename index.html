@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Moon Secret — Boutique pentru adulți</title>
+<style>
+  :root{
+    --accent:#d81b60;
+    --muted:#777;
+    --bg:#fafafa;
+    --card:#ffffff;
+    --radius:12px;
+    --maxw:1100px;
+  }
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; margin:0; background:var(--bg); color:#222}
+  header{background:linear-gradient(90deg,var(--accent),#a01a4a); color:#fff; padding:28px 16px; text-align:center}
+  header h1{margin:0;font-size:28px; letter-spacing:0.5px}
+  header p{margin:6px 0 0;font-size:14px;opacity:0.95}
+  .container{max-width:var(--maxw); margin:28px auto; padding:0 16px}
+  .grid{display:grid; gap:20px}
+  .products{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card); border-radius:var(--radius); padding:14px; box-shadow:0 6px 18px rgba(0,0,0,0.06); display:flex; flex-direction:column}
+  .card img{width:100%; height:220px; object-fit:cover; border-radius:8px}
+  .card h3{margin:12px 0 6px;font-size:18px}
+  .price{font-weight:700; color:var(--accent)}
+  .muted{color:var(--muted); font-size:14px}
+  .btn{background:var(--accent); color:white; border:none; padding:10px 12px; border-radius:8px; cursor:pointer; font-weight:600}
+  .btn.secondary{background:#444}
+  .actions{display:flex; gap:8px; margin-top:auto; align-items:center}
+  .toprow{display:flex; justify-content:space-between; align-items:center; gap:12px}
+  .search{padding:8px 12px; border-radius:10px; border:1px solid #eee; width:100%; max-width:420px}
+  .cart-btn{position:relative}
+  .cart-count{position:absolute; top:-8px; right:-8px; background:#222; color:#fff; font-size:12px; padding:4px 7px; border-radius:999px}
+  /* Cart drawer */
+  .drawer{position:fixed; right:18px; top:80px; width:360px; max-width:92vw; background:var(--card); border-radius:12px; box-shadow:0 20px 50px rgba(0,0,0,0.15); padding:16px; display:none; z-index:120}
+  .drawer h4{margin:0 0 12px}
+  .line{display:flex; gap:10px; align-items:center; margin-bottom:12px}
+  .line img{width:60px; height:60px; object-fit:cover; border-radius:8px}
+  .qty{display:flex; gap:6px; align-items:center}
+  .qty button{padding:6px 8px; border-radius:6px; border:1px solid #ddd; background:#fff; cursor:pointer}
+  .total{font-weight:800; font-size:18px; text-align:right; margin-top:8px}
+  footer{margin-top:40px; text-align:center; color:var(--muted); padding:26px 12px}
+  /* Age gate */
+  .agegate{position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:200}
+  .agebox{background:var(--card); padding:26px; border-radius:12px; width:90%; max-width:420px; text-align:center}
+  .agebox h2{margin:0 0 8px}
+  .agebox p{color:var(--muted); margin:0 0 18px}
+  .small{font-size:13px; color:var(--muted)}
+  /* Responsive tweaks */
+  @media (max-width:600px){
+    .toprow{flex-direction:column; align-items:start; gap:10px}
+    .card img{height:180px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Moon Secret</h1>
+  <p>Boutique discret pentru adulți — calitate și confidențialitate</p>
+</header>
+
+<div class="container">
+  <div class="toprow">
+    <input class="search" id="search" placeholder="Caută produse..." />
+    <div>
+      <button class="btn cart-btn" id="openCart">Coș (<span id="cartCount">0</span>)</button>
+    </div>
+  </div>
+
+  <div style="margin-top:18px" class="grid products" id="productsGrid">
+    <!-- Produse generate din JS -->
+  </div>
+
+  <section style="margin-top:28px" class="grid">
+    <div style="display:flex; gap:12px; align-items:center; justify-content:space-between">
+      <div>
+        <h3>Despre noi</h3>
+        <p class="muted" style="max-width:700px">Moon Secret oferă produse discrete, testate, ambalate neutru și livrate cu atenție la confidențialitate. Produsele afișate sunt numai pentru adulți (18+).</p>
+      </div>
+      <div style="text-align:right">
+        <p class="small">Contact: <a href="mailto:contact@moonsecret.example">contact@moonsecret.example</a></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Drawer cart -->
+<div class="drawer" id="cartDrawer" aria-hidden="true">
+  <h4>Coșul tău</h4>
+  <div id="cartItems"></div>
+  <div class="total">Total: <span id="cartTotal">0</span> lei</div>
+  <div style="display:flex; gap:8px; margin-top:12px">
+    <!-- Replace placeholders with your actual payment links -->
+    <button class="btn" id="checkoutStripe">Plătește cu Stripe</button>
+    <button class="btn secondary" id="checkoutPayPal">Plătește cu PayPal</button>
+  </div>
+  <p class="small" style="margin-top:10px">Livrare discretă. Datele tale sunt confidențiale.</p>
+</div>
+
+<footer>
+  © <span id="year"></span> Moon Secret — Magazin pentru adulți. Toate drepturile rezervate.
+</footer>
+
+<!-- Age gate -->
+<div class="agegate" id="ageGate" role="dialog" aria-modal="true">
+  <div class="agebox">
+    <h2>Acces restricționat 18+</h2>
+    <p>Acest magazin conține produse destinate exclusiv persoanelor adulte. Confirmi că ai cel puțin 18 ani?</p>
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:12px">
+      <button class="btn" id="ageYes">Da — Am 18+</button>
+      <button class="btn secondary" id="ageNo">Nu — Părăsesc</button>
+    </div>
+    <p class="small" style="margin-top:12px">Dacă ești sub 18 ani, te rugăm să părăsești site-ul.</p>
+  </div>
+</div>
+
+<script>
+/* ===== Sample product data =====
+   You should replace images and descriptions with real ones.
+   Avoid explicit sexual language in public product text — keep tasteful.
+*/
+const products = [
+  {
+    id: "p1",
+    title: "Vibrator Compact",
+    desc: "Design ergonomic, silențios, 5 trepte de viteză. Material sigur, ușor de curățat.",
+    price: 129,
+    img: "https://images.unsplash.com/photo-1600180758892-8f3d8ef52b2d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6f8d7a3d2a1b4a7c6f3e"
+  },
+  {
+    id: "p2",
+    title: "Set Masaj Aromatic",
+    desc: "Ulei de masaj hipoalergenic + lumânare parfumată. Ambalaj discret.",
+    price: 99,
+    img: "https://images.unsplash.com/photo-1556228720-3f69d3b1f1c2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2f1e0b9043e1f2a5c8e4"
+  },
+  {
+    id: "p3",
+    title: "Jucărie pentru Cuplu",
+    desc: "Compactă, rezistentă la apă, ideală pentru momente intime în doi.",
+    price: 159,
+    img: "https://images.unsplash.com/photo-1601597111482-1a6b1b1be55f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=abc4d7f4ea1e2b3c4d5e"
+  }
+];
+
+// Utilities
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+// Render products
+const grid = $('#productsGrid');
+function renderProducts(list){
+  grid.innerHTML = '';
+  list.forEach(p=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.title}" loading="lazy">
+      <h3>${p.title}</h3>
+      <p class="muted">${p.desc}</p>
+      <p class="price">${p.price} lei</p>
+      <div class="actions">
+        <button class="btn add-btn" data-id="${p.id}">Adaugă în coș</button>
+        <button class="btn secondary" onclick="viewDetails('${p.id}')">Detalii</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+renderProducts(products);
+
+// Simple search
+$('#search').addEventListener('input', e=>{
+  const q = e.target.value.trim().toLowerCase();
+  const filtered = products.filter(p=> (p.title + ' ' + p.desc).toLowerCase().includes(q));
+  renderProducts(filtered);
+  attachAddEvents();
+});
+
+// Cart logic (localStorage)
+let cart = JSON.parse(localStorage.getItem('moon_cart')||'{}');
+
+function saveCart(){ localStorage.setItem('moon_cart', JSON.stringify(cart)); updateCartUI(); }
+
+function updateCartUI(){
+  const count = Object.values(cart).reduce((s,i)=>s+i.qty,0);
+  $('#cartCount').textContent = count;
+  $('#cartItems').innerHTML = '';
+  let total = 0;
+  if(count===0){
+    $('#cartItems').innerHTML = '<p class="muted">Coșul este gol.</p>';
+  } else {
+    for(const id in cart){
+      const item = cart[id];
+      total += item.qty*item.price;
+      const el = document.createElement('div');
+      el.className='line';
+      el.innerHTML = `
+        <img src="${item.img}" alt="${item.title}">
+        <div style="flex:1">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div>
+              <strong>${item.title}</strong>
+              <div class="muted">${item.price} lei</div>
+            </div>
+            <div class="qty">
+              <button data-id="${id}" class="dec">-</button>
+              <div style="padding:6px 8px; border-radius:6px; border:1px solid #eee">${item.qty}</div>
+              <button data-id="${id}" class="inc">+</button>
+            </div>
+          </div>
+          <div style="margin-top:6px; text-align:right">
+            <button class="btn secondary remove" data-id="${id}">Șterge</button>
+          </div>
+        </div>
+      `;
+      $('#cartItems').appendChild(el);
+    }
+  }
+  $('#cartTotal').textContent = total;
+  $('#cartCount').textContent = count;
+  // Attach qty handlers
+  $$('.inc').forEach(b=>b.onclick=()=>{ cart[b.dataset.id].qty+=1; saveCart(); });
+  $$('.dec').forEach(b=>{ b.onclick=()=>{ const id=b.dataset.id; cart[id].qty = Math.max(1, cart[id].qty-1); saveCart(); }});
+  $$('.remove').forEach(b=>{ b.onclick=()=>{ delete cart[b.dataset.id]; saveCart(); }});
+}
+
+// Add event listeners
+function attachAddEvents(){
+  $$('.add-btn').forEach(b=>{
+    b.onclick = ()=> {
+      const id = b.dataset.id;
+      const p = products.find(x=>x.id===id);
+      if(!cart[id]) cart[id] = { id: p.id, title: p.title, price: p.price, qty: 1, img: p.img };
+      else cart[id].qty += 1;
+      saveCart();
+      // Show toast
+      b.textContent = 'Adăugat ✓';
+      setTimeout(()=> b.textContent = 'Adaugă în coș', 900);
+    };
+  });
+}
+attachAddEvents();
+updateCartUI();
+
+// Drawer toggle
+$('#openCart').onclick = ()=> {
+  const d = $('#cartDrawer');
+  d.style.display = d.style.display === 'block' ? 'none' : 'block';
+};
+
+// View details (simple)
+function viewDetails(id){
+  const p = products.find(x=>x.id===id);
+  alert(p.title + "\n\n" + p.desc + "\n\nPreț: " + p.price + " lei");
+}
+
+// Checkout buttons (placeholders)
+$('#checkoutStripe').onclick = ()=> {
+  // Replace this URL with your Stripe Payment Link or Checkout session URL
+  const stripeLink = localStorage.getItem('moon_stripe_link') || 'https://buy.stripe.com/test_placeholder';
+  if(Object.keys(cart).length===0){ alert('Coșul este gol.'); return; }
+  // Optionally, you can send order data to your server here before redirecting.
+  window.open(stripeLink, '_blank');
+};
+
+$('#checkoutPayPal').onclick = ()=> {
+  const pp = localStorage.getItem('moon_paypal_link') || 'https://www.paypal.com/checkoutnow?token=TEST';
+  if(Object.keys(cart).length===0){ alert('Coșul este gol.'); return; }
+  window.open(pp, '_blank');
+};
+
+// Age gate
+if(!localStorage.getItem('moon_age_ok')){
+  $('#ageGate').style.display='flex';
+} else {
+  $('#ageGate').style.display='none';
+}
+
+$('#ageYes').onclick = ()=> {
+  localStorage.setItem('moon_age_ok','1');
+  $('#ageGate').style.display='none';
+};
+$('#ageNo').onclick = ()=> {
+  alert('Trebuie să ai 18 ani pentru a accesa acest site.');
+  window.location.href = 'about:blank';
+};
+
+// Misc
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Helpful: admin quick links (not secure) — to set your real payment links locally
+// Open dev console and run:
+// localStorage.setItem('moon_stripe_link','https://buy.stripe.com/YOUR_LINK');
+// localStorage.setItem('moon_paypal_link','https://www.paypal.com/checkoutnow?token=REALTOKEN');
+</script>
+
+</body>
+</html>
